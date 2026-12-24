@@ -3,59 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ประวัติการแสกน — OnionGuard</title>
+<title>ประวัติการสแกน — OnionGuard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skiplink" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
 <header class="masthead">
   <div class="container masthead-inner">
-    <div class="masthead-titles">
-      <p class="masthead-eyebrow">OnionGuard</p>
-      <h1 class="masthead-title" id="project-title">ระบบ AI คัดกรองเชื้อราบนหอมแดงด้วยแสง UV 365 นาโนเมตร</h1>
-    </div>
+    <p class="wordmark">OnionGuard</p>
+    <p class="masthead-title" id="project-title">ระบบ AI คัดกรองเชื้อราบนหอมแดงด้วยแสง UV 365 นาโนเมตร</p>
   </div>
 </header>
 
-<nav class="mainnav">
-  <div class="container mainnav-inner">
+<nav class="mainnav" aria-label="เมนูหลัก">
+  <div class="mainnav-inner">
     <a href="/" class="navlink">สแกนตัวอย่าง</a>
-    <a href="/history" class="navlink is-active">ประวัติการแสกน</a>
+    <a href="/history" class="navlink is-active" aria-current="page">ประวัติการสแกน</a>
   </div>
 </nav>
 
-<main class="container main">
-  <div class="mockbanner hidden" id="mock-banner" role="status">
-    <span class="mockbanner-tag">ข้อมูลจำลอง</span>
-    <span>ขณะนี้ระบบใช้ <strong>ข้อมูลจำลอง (mock data)</strong> ทั้งหมด ยังไม่ใช่ภาพถ่ายจริงจากกล่อง UV
-      ตัวเลขประสิทธิภาพทุกค่าบนเว็บนี้ใช้เพื่อทดสอบระบบเท่านั้น <strong>ยังไม่มีความหมายเชิงความแม่นยำ</strong></span>
-  </div>
+<main class="container main" id="main">
+<div class="mockbanner hidden" id="mock-banner" role="status">
+  <span class="mockbanner-tag">ข้อมูลจำลอง</span>
+  <span>ขณะนี้ระบบใช้ <strong>ข้อมูลจำลอง (mock data)</strong> ทั้งหมด ยังไม่ใช่ภาพถ่ายจริงจากกล่อง UV
+    ตัวเลขประสิทธิภาพทุกค่าบนเว็บนี้ใช้เพื่อทดสอบระบบเท่านั้น <strong>ยังไม่มีความหมายเชิงความแม่นยำ</strong></span>
+</div>
 
-  <div class="pagehead">
-    <h2>ประวัติการแสกน</h2>
-    <p id="page-sub">กำลังโหลด...</p>
-  </div>
+<div class="pagehead">
+  <h1>ประวัติการสแกน</h1>
+  <p id="page-sub" role="status">กำลังโหลด...</p>
+</div>
 
+<div id="load-error" class="errorbox hidden" role="alert"></div>
+
+<div class="sheet hidden" id="no-scans">
+  <div class="panel">
+    <h2 class="panel-title">ยังไม่มีการสแกน</h2>
+    <p class="muted">ผลการคัดกรองทุกครั้งจากเว็บนี้จะแสดงที่หน้านี้</p>
+    <div class="capture-actions"><a class="btn" href="/">สแกนตัวอย่างแรก</a></div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="list">
   <div class="panel">
     <div class="filterbar">
       <div class="field field-search">
-        <label class="field-label" for="search">ค้นหารหัสอ้างอิง</label>
-        <input type="search" id="search" placeholder="เช่น P260729-a1b2c3">
+        <label class="field-label" for="search">ค้นหารหัสอ้างอิงหรือชนิดพืช</label>
+        <input type="search" id="search" placeholder="เช่น P260729-a1b2c3" autocomplete="off">
       </div>
-      <div class="field field-select">
+      <div class="field">
         <label class="field-label" for="filter-label">ผลคัดกรอง</label>
-        <select id="filter-label">
+        <select id="filter-label" autocomplete="off">
           <option value="all">ทั้งหมด</option>
           <option value="1">พบความผิดปกติที่สัมพันธ์กับเชื้อรา</option>
           <option value="0">ไม่พบความผิดปกติ</option>
         </select>
       </div>
-      <div class="field field-select">
+      <div class="field">
         <label class="field-label" for="filter-flag">ความน่าเชื่อถือ</label>
-        <select id="filter-flag">
+        <select id="filter-flag" autocomplete="off">
           <option value="all">ทั้งหมด</option>
           <option value="ok">ไม่มีข้อสังเกต</option>
           <option value="flagged">มีข้อสังเกต</option>
@@ -63,17 +73,16 @@
       </div>
     </div>
 
-    <p class="muted" id="result-count" style="font-size:0.88rem;"></p>
-    <div id="load-error" class="errorbox hidden"></div>
+    <div class="tablebar"><p id="result-count" role="status"></p></div>
 
-    <div class="table-scroll">
-      <table class="data" id="scans-table">
+    <div class="table-scroll" id="table-wrap" tabindex="0" role="region" aria-label="ตารางประวัติการสแกน">
+      <table class="data is-list" id="scans-table">
         <thead>
           <tr>
             <th>รหัสอ้างอิง</th>
+            <th>ผลคัดกรอง</th>
             <th>ชนิดพืช</th>
             <th>เวลา</th>
-            <th>ผลคัดกรอง</th>
             <th class="num">ความมั่นใจ</th>
             <th>ข้อสังเกต</th>
           </tr>
@@ -81,18 +90,24 @@
         <tbody></tbody>
       </table>
     </div>
-
-    <p class="muted" style="margin-top:14px; font-size:0.85rem;">
-      รายการนี้คือผลการคัดกรองจากเว็บนี้เท่านั้น ไม่มีผลตรวจทางห้องปฏิบัติการกำกับ
-      จึงบอกได้เพียงว่าระบบตัดสินอย่างไร ไม่ได้บอกว่าระบบตัดสินถูกหรือผิด
-    </p>
+    <div class="empty hidden" id="empty">
+      <span>ไม่มีรายการที่ตรงกับตัวกรอง</span>
+      <button type="button" class="btn btn-secondary btn-small" id="clear-filters">ล้างตัวกรอง</button>
+    </div>
   </div>
+
+  <div class="panel panel-note">
+    <p>รายการนี้คือผลการคัดกรองจากเว็บนี้เท่านั้น ไม่มีผลตรวจทางห้องปฏิบัติการกำกับ
+      จึงบอกได้เพียงว่าระบบตัดสินอย่างไร ไม่ได้บอกว่าระบบตัดสินถูกหรือผิด</p>
+  </div>
+</div>
 </main>
 
 <footer class="sitefooter">
   <div class="container">
     <p id="footer-disclaimer">หมายเหตุ: เป็นระบบคัดกรองเบื้องต้น ไม่ใช่การยืนยันทางห้องปฏิบัติการ</p>
-    <p class="sitefooter-meta">OnionGuard · คัดกรองจากภาพถ่ายใต้แสง UV 365 นาโนเมตร คู่กับภาพแสงปกติ (ถ้ามี) ต่อ 1 ตัวอย่าง</p>
+    <p class="sitefooter-meta">หอมแดงจำแนกด้วยโมเดลที่ฝึกจากผลเพาะเชื้อ
+      กระเทียมเทียบกับกลีบปกติ จากภาพใต้แสง UV 365 นาโนเมตร</p>
   </div>
 </footer>
 
@@ -107,6 +122,9 @@
   const loadError = document.getElementById('load-error');
   const pageSub = document.getElementById('page-sub');
   const tbody = document.querySelector('#scans-table tbody');
+  const list = document.getElementById('list');
+  const tableWrap = document.getElementById('table-wrap');
+  const empty = document.getElementById('empty');
 
   // Wording is fixed by the report and must not be paraphrased or shortened:
   // the system screens for an anomaly correlated with fungus, it does not
@@ -164,6 +182,12 @@
       code.textContent = r.scan_code || '—';
       tr.appendChild(code);
 
+      const labelTd = document.createElement('td');
+      if (r.pred_label === 1) labelTd.appendChild(pill('pill-found', LABEL[1]));
+      else if (r.pred_label === 0) labelTd.appendChild(pill('pill-clear', LABEL[0]));
+      else labelTd.appendChild(pill('pill-neutral', '—'));
+      tr.appendChild(labelTd);
+
       const cropTd = document.createElement('td');
       cropTd.textContent = cropOf(r);
       tr.appendChild(cropTd);
@@ -172,26 +196,26 @@
       when.textContent = formatTime(r.captured_at);
       tr.appendChild(when);
 
-      const labelTd = document.createElement('td');
-      if (r.pred_label === 1) labelTd.appendChild(pill('pill-found', LABEL[1]));
-      else if (r.pred_label === 0) labelTd.appendChild(pill('pill-clear', LABEL[0]));
-      else labelTd.appendChild(pill('pill-neutral', '—'));
-      tr.appendChild(labelTd);
-
       const confTd = document.createElement('td');
       confTd.className = 'num';
       confTd.textContent = (r.pred_conf === null || r.pred_conf === undefined)
         ? '—' : (r.pred_conf * 100).toFixed(1) + '%';
       tr.appendChild(confTd);
 
+      // Green is reserved for a "not found" result, so "nothing to note" stays
+      // plain text: it says the photo was usable, not that the head is clean.
       const flagTd = document.createElement('td');
-      if (!flags.length) flagTd.appendChild(pill('pill-clear', 'ไม่มีข้อสังเกต'));
-      else flagTd.appendChild(pill('pill-neutral', flags.join(' · ')));
+      if (!flags.length) {
+        flagTd.className = 'muted';
+        flagTd.textContent = 'ไม่มีข้อสังเกต';
+      } else {
+        flagTd.className = 'wrap';
+        flagTd.appendChild(pill('pill-notice', flags.join(' และ ')));
+      }
       tr.appendChild(flagTd);
 
       tbody.appendChild(tr);
     });
-    apply();
   }
 
   function apply() {
@@ -205,41 +229,46 @@
       const okLabel = wantLabel === 'all' || tr.dataset.label === wantLabel;
       const okFlag = wantFlag === 'all' || tr.dataset.flag === wantFlag;
       const visible = okSearch && okLabel && okFlag;
-      tr.style.display = visible ? '' : 'none';
+      tr.classList.toggle('hidden', !visible);
       if (visible) shown++;
     });
 
     countEl.textContent = 'แสดง ' + shown + ' จาก ' + rows.length + ' รายการ';
+    tableWrap.classList.toggle('hidden', shown === 0);
+    empty.classList.toggle('hidden', shown > 0);
   }
 
-  [search, filterLabel, filterFlag].forEach(function (el) {
-    el.addEventListener('input', apply);
-    el.addEventListener('change', apply);
-  });
+  function showLoadError(msg) {
+    loadError.textContent = msg;
+    loadError.classList.remove('hidden');
+    pageSub.textContent = '';
+  }
 
   apiFetch('/api/public-scans', {}, pageSub)
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
     .then(function (res) {
       if (!res.ok) {
-        loadError.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + (res.d.error || '');
-        loadError.classList.remove('hidden');
-        pageSub.textContent = '';
+        showLoadError('โหลดข้อมูลไม่สำเร็จ: ' + (res.d.error || ''));
         return;
       }
       rows = res.d.rows || [];
       CROP_LABELS = res.d.crops || {};
       if (!rows.length) {
-        pageSub.textContent = 'ยังไม่มีการสแกน';
-        countEl.textContent = '';
+        pageSub.textContent = '';
+        document.getElementById('no-scans').classList.remove('hidden');
         return;
       }
       pageSub.textContent = 'ผลการคัดกรองล่าสุด ' + rows.length + ' รายการ';
       buildRows();
+      list.classList.remove('hidden');
+      const reset = bindFilters({ q: search, result: filterLabel, flag: filterFlag }, apply);
+      document.getElementById('clear-filters').addEventListener('click', function () {
+        reset();
+        search.focus();
+      });
     })
     .catch(function (e) {
-      loadError.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message;
-      loadError.classList.remove('hidden');
-      pageSub.textContent = '';
+      showLoadError('เชื่อมต่อไม่สำเร็จ: ' + e.message);
     });
 })();
 </script>

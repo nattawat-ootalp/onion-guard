@@ -24,11 +24,12 @@ MODELS_DIR = ROOT / "models"
 # Feature columns surfaced in the /samples table. Deliberately a short list
 # of the ones Phase 3 found most important — features.csv has 46, which is
 # unreadable in a table. Add/remove freely; templates render whatever is here.
+# One photo is taken per head, so each _viewmax equals its _viewmean and only
+# the latter is listed.
 TABLE_FEATURE_COLUMNS = [
-    ("n_small_sharp_blobs_viewmean", "จุดเล็กคมชัด (เฉลี่ย)", 2),
-    ("n_small_sharp_blobs_viewmax", "จุดเล็กคมชัด (สูงสุด)", 2),
+    ("n_small_sharp_blobs_viewmean", "จุดเล็กคมชัด", 0),
     ("cluster_density_viewmean", "ความหนาแน่นกลุ่มจุด", 4),
-    ("n_large_blotches_viewmean", "ปื้นใหญ่ (เฉลี่ย)", 2),
+    ("n_large_blotches_viewmean", "ปื้นใหญ่", 0),
     ("texture_viewmean", "พื้นผิว", 4),
 ]
 
@@ -49,13 +50,21 @@ def _to_float(value, default=0.0):
 
 class DataSource(ABC):
     """Read contract for every page. A Supabase implementation only needs
-    to satisfy these five methods."""
+    to satisfy these methods."""
 
     @abstractmethod
     def get_samples(self):
         """One dict per head: sample_code, compactdry (ground truth, may be
         None once real unlabelled scans exist), pred_label, pred_proba, and
         the TABLE_FEATURE_COLUMNS values."""
+
+    @abstractmethod
+    def get_cv_predictions(self):
+        """{sample_code: {"pred_label", "pred_proba"}} from cross-validation.
+
+        Kept apart from get_samples, whose pred_* is whatever the deployed
+        model said at scan time. For a head the model was trained on, that
+        number is not a test of anything; this one is."""
 
     @abstractmethod
     def get_dataset_stats(self, crop="onion"):
@@ -109,11 +118,18 @@ class LocalFileDataSource(DataSource):
                 entry["correct"] = None
 
             for col, _label, _places in TABLE_FEATURE_COLUMNS:
-                entry["features"][col] = _to_float(row.get(col))
+                # features.csv drops the _viewmean suffix when there is one view.
+                entry["features"][col] = _to_float(row.get(col, row.get(col.removesuffix("_viewmean"))))
             samples.append(entry)
         return samples
 
-    def _count_images(self, n_samples):
+    def get_cv_predictions(self):
+        rows = _read_csv_dicts(self.reports_dir / "phase3_oof_predictions.csv")
+        return {r["sample_code"]: {"pred_label": int(r["y_pred"]),
+                                   "pred_proba": _to_float(r["y_proba"])}
+                for r in rows}
+
+    def _count_images(self, crop):
         """How many source photos back the dataset.
 
         Counts the local images/ folder, which held the generated set. Real
@@ -136,7 +152,7 @@ class LocalFileDataSource(DataSource):
         n_neg = sum(1 for s in samples if s["compactdry"] == 0)
         n_unlabelled = sum(1 for s in samples if s["compactdry"] is None)
 
-        n_views = self._count_images(total)
+        n_views = self._count_images(crop)
 
         labelled = n_pos + n_neg
         return {
@@ -271,8 +287,8 @@ class SupabaseDataSource(LocalFileDataSource):
             samples.append(entry)
         return samples
 
-    def _count_images(self, n_samples):
-        """One stored photo per scan row, counted from the rows themselves.
+    def _count_images(self, crop):
+        """One stored UV photo per scan row, counted from the rows themselves.
 
         The local images/ folder the parent counts held the generated set and
         is gone; real uploads live in Supabase Storage. Counting rows that
@@ -280,10 +296,11 @@ class SupabaseDataSource(LocalFileDataSource):
         whose upload failed.
         """
         try:
-            rows = self.client.select("scans", columns="image_path")
+            rows = self.client.select("scans", columns="crop,image_path")
         except Exception:  # noqa: BLE001 - a stat is never worth a 500
             return 0
-        return sum(1 for r in rows if r.get("image_path"))
+        # Rows written before the crop column existed are shallots.
+        return sum(1 for r in rows if r.get("image_path") and (r.get("crop") or "onion") == crop)
 
     def is_mock_data(self):
         """Mock while the deployed model was trained on generated images.

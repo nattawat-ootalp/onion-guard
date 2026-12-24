@@ -148,13 +148,13 @@
         "id": "V1",
         "kind": "uv",
         "prompt": "ภาพ{subject}ใต้แสง UV (มุมเดียว)",
-        "button": "เลือกภาพ"
+        "button": "อัปโหลดภาพ"
       },
       {
         "id": "VISIBLE",
         "kind": "visible",
         "prompt": "ถ่าย{subject}เดิมซ้ำด้วยแสงปกติ — ห้ามขยับกล้องหรือ{subject} เปิดไฟห้อง (ปิดไฟ UV) แล้วถ่ายอีกใบ",
-        "button": "เลือกภาพ",
+        "button": "อัปโหลดภาพ",
         "required": false,
         "_required_why": "Optional cross-check only (see uv_exclusive_dot_frac / visible_features.py, which already has a sentinel value for 'no visible photo supplied'). A screening result from the UV photo alone must still work when the operator has no chance to re-light the box."
       }

@@ -6,169 +6,168 @@
 <title>สแกนตัวอย่าง — OnionGuard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skiplink" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
 <header class="masthead">
   <div class="container masthead-inner">
-    <div class="masthead-titles">
-      <p class="masthead-eyebrow">OnionGuard</p>
-      <h1 class="masthead-title" id="project-title">ระบบ AI คัดกรองเชื้อราบนหอมแดงด้วยแสง UV 365 นาโนเมตร</h1>
-    </div>
+    <p class="wordmark">OnionGuard</p>
+    <p class="masthead-title" id="project-title">ระบบ AI คัดกรองเชื้อราบนหอมแดงด้วยแสง UV 365 นาโนเมตร</p>
   </div>
 </header>
 
-<nav class="mainnav">
-  <div class="container mainnav-inner">
-    <a href="/" class="navlink is-active">สแกนตัวอย่าง</a>
-    <a href="/history" class="navlink">ประวัติการแสกน</a>
+<nav class="mainnav" aria-label="เมนูหลัก">
+  <div class="mainnav-inner">
+    <a href="/" class="navlink is-active" aria-current="page">สแกนตัวอย่าง</a>
+    <a href="/history" class="navlink">ประวัติการสแกน</a>
   </div>
 </nav>
 
-<main class="container main">
-  <div class="mockbanner hidden" id="mock-banner" role="status">
-    <span class="mockbanner-tag">ข้อมูลจำลอง</span>
-    <span>ขณะนี้ระบบใช้ <strong>ข้อมูลจำลอง (mock data)</strong> ทั้งหมด ยังไม่ใช่ภาพถ่ายจริงจากกล่อง UV
-      ตัวเลขประสิทธิภาพทุกค่าบนเว็บนี้ใช้เพื่อทดสอบระบบเท่านั้น <strong>ยังไม่มีความหมายเชิงความแม่นยำ</strong></span>
+<main class="container main" id="main">
+<div class="mockbanner hidden" id="mock-banner" role="status">
+  <span class="mockbanner-tag">ข้อมูลจำลอง</span>
+  <span>ขณะนี้ระบบใช้ <strong>ข้อมูลจำลอง (mock data)</strong> ทั้งหมด ยังไม่ใช่ภาพถ่ายจริงจากกล่อง UV
+    ตัวเลขประสิทธิภาพทุกค่าบนเว็บนี้ใช้เพื่อทดสอบระบบเท่านั้น <strong>ยังไม่มีความหมายเชิงความแม่นยำ</strong></span>
+</div>
+
+<div class="pagehead">
+  <h1 id="page-title" tabindex="-1">สแกนตัวอย่าง</h1>
+  <p id="page-sub">ถ่ายภาพตัวอย่างใต้แสง UV 365 นาโนเมตร ด้วยมือถือ แล้วอัปโหลดเพื่อคัดกรองเบื้องต้น</p>
+  <p class="result-sample hidden" id="result-sample"></p>
+</div>
+
+<!-- ขั้นที่ 1: ยังไม่ได้เลือกไฟล์ -->
+<div class="sheet uploadlayout" id="stage-upload">
+  <div class="tip">
+    <strong class="tip-tag">วิธีถ่าย</strong>
+    ใช้แอปกล้องมือถือใน <strong>โหมด Pro / Manual</strong> ล็อก ISO, ความเร็วชัตเตอร์ และ White Balance
+    <strong>ปิด HDR และโหมดกลางคืน</strong> วางมือถือให้ระยะคงที่ ถ่ายให้หัวหอมอยู่กลางกรอบ
   </div>
 
-  <div class="pagehead">
-    <h2>สแกนตัวอย่าง</h2>
-    <p>ถ่ายภาพตัวอย่างใต้แสง UV 365 นาโนเมตร ด้วยมือถือ แล้วอัปโหลดเพื่อคัดกรองเบื้องต้น</p>
-  </div>
+  <div class="panel">
+    <h2 class="panel-title" id="upload-heading">กำลังโหลดขั้นตอนการถ่าย...</h2>
+    <p class="stepcount" id="step-count"></p>
+    <p class="stepprompt" id="step-prompt"></p>
 
-  <!-- ขั้นที่ 1: ยังไม่ได้เลือกไฟล์ -->
-  <div id="stage-upload">
-    <div class="camerabar camerabar-info">
-      <span class="camerabar-tag">วิธีถ่าย</span>
-      <span>
-        ใช้แอปกล้องมือถือใน <strong>โหมด Pro / Manual</strong> ล็อก ISO, ความเร็วชัตเตอร์ และ White Balance
-        <strong>ปิด HDR และโหมดกลางคืน</strong> วางมือถือให้ระยะคงที่ ถ่ายให้หัวหอมอยู่กลางกรอบ
-      </span>
+    <!-- ตัวเลือกชนิดพืช: ซ่อนไว้จนกว่าเซิร์ฟเวอร์จะบอกว่ามีให้เลือกมากกว่าหนึ่งชนิด
+         รายการมาจาก /capture/status?dataset=public ไม่ได้เขียนตายไว้ที่นี่
+         เพราะพืชที่คัดกรองได้ "ตอนนี้" ขึ้นกับว่ามีโมเดลพร้อมหรือไม่ -->
+    <div class="field hidden" id="crop-field">
+      <span class="field-label" id="crop-label">ชนิดพืช</span>
+      <div class="cropchoice" id="crop-choice" role="radiogroup" aria-labelledby="crop-label"></div>
+      <p class="field-hint">เลือกก่อนอัปโหลด เปลี่ยนกลางคันไม่ได้ ต้องเริ่มใหม่</p>
+      <div class="notebox hidden" id="crop-note"></div>
     </div>
 
-    <div class="panel">
-      <h3 class="panel-title" id="upload-heading">กำลังโหลดขั้นตอนการถ่าย...</h3>
-      <p class="stepcount" id="step-count"></p>
-      <p class="stepprompt" id="step-prompt"></p>
-
-      <!-- ตัวเลือกชนิดพืช: ซ่อนไว้จนกว่าเซิร์ฟเวอร์จะบอกว่ามีให้เลือกมากกว่าหนึ่งชนิด
-           รายการมาจาก /capture/status?dataset=public ไม่ได้เขียนตายไว้ที่นี่
-           เพราะพืชที่คัดกรองได้ "ตอนนี้" ขึ้นกับว่ามีโมเดลพร้อมหรือไม่ -->
-      <div class="field hidden" id="crop-field">
-        <span class="field-label">ชนิดพืช</span>
-        <div class="cropchoice" id="crop-choice"></div>
-        <p class="field-hint">เลือกก่อนอัปโหลด — เปลี่ยนกลางคันไม่ได้ ต้องเริ่มใหม่</p>
-        <div class="notebox hidden" id="crop-note"></div>
+    <div class="field">
+      <label class="field-label" for="images">ไฟล์ภาพ (เลือกทีละภาพตามขั้นตอนด้านบน)</label>
+      <div class="filepick" id="filepick">
+        <input type="file" id="images" accept="image/*,.dng" aria-describedby="file-name" disabled>
+        <span class="filepick-btn" aria-hidden="true">เลือกไฟล์</span>
+        <span class="filepick-name" id="file-name">ยังไม่ได้เลือกไฟล์</span>
       </div>
+      <p class="field-hint">
+        รองรับ <strong>DNG (RAW)</strong>, JPEG และ PNG
+        แนะนำ DNG มากที่สุด เพราะไม่ผ่าน noise reduction ของมือถือ ซึ่งจะลบจุดเรืองแสงเล็ก ๆ ทิ้ง
+      </p>
+    </div>
 
-      <div class="field">
-        <label class="field-label" for="images">ไฟล์ภาพ (เลือกทีละภาพตามขั้นตอนด้านบน)</label>
-        <input type="file" id="images" accept="image/*,.dng" disabled>
-        <p class="field-hint">
-          รองรับ <strong>DNG (RAW)</strong> · JPEG · PNG
-          <br>แนะนำ DNG มากที่สุด เพราะไม่ผ่าน noise reduction ของมือถือ ซึ่งจะลบจุดเรืองแสงเล็ก ๆ ทิ้ง
-        </p>
-      </div>
+    <div id="upload-shots-wrap" class="hidden">
+      <p class="shots-label">อัปโหลดแล้ว</p>
+      <div class="previewgrid" id="upload-shots-grid"></div>
+    </div>
 
-      <div id="upload-shots-wrap" class="hidden">
-        <p class="shots-label">เลือกแล้ว</p>
-        <div class="previewgrid" id="upload-shots-grid"></div>
-      </div>
-
-      <div class="capture-actions">
-        <button type="button" class="btn btn-capture" id="upload-btn" disabled>เลือกภาพ</button>
-        <button type="button" class="btn btn-secondary hidden" id="skip-btn">ข้ามขั้นตอนนี้ (ไม่มีภาพ)</button>
-        <span class="statustext" id="status-text"></span>
-      </div>
+    <div class="capture-actions">
+      <button type="button" class="btn btn-capture" id="upload-btn" disabled>อัปโหลดภาพ</button>
+      <button type="button" class="btn btn-secondary hidden" id="skip-btn">ข้ามขั้นตอนนี้ (ไม่มีภาพ)</button>
+      <span class="statustext" id="status-text" role="status"></span>
     </div>
   </div>
+</div>
 
-  <!-- ขั้นที่ 2: ตรวจสอบภาพก่อนประมวลผล -->
-  <div class="panel hidden" id="stage-review">
-    <h3 class="panel-title">ตรวจสอบภาพก่อนประมวลผล</h3>
-    <p class="previewhint">ระบบหาตำแหน่งหัวหอมอัตโนมัติ แล้วครอบ+ย่อให้อยู่กลางกรอบขนาดเท่ากันทุกภาพ — ตรวจว่าคมชัดและเห็นครบทั้งหัว</p>
+<!-- ขั้นที่ 2: ตรวจสอบภาพก่อนประมวลผล -->
+<div class="sheet hidden" id="stage-review">
+  <div class="panel">
+    <h2 class="panel-title">ตรวจสอบภาพก่อนประมวลผล</h2>
+    <p class="previewhint">ระบบหาตำแหน่งหัวหอมอัตโนมัติ แล้วครอบ+ย่อให้อยู่กลางกรอบขนาดเท่ากันทุกภาพ ตรวจว่าคมชัดและเห็นครบทั้งหัว</p>
     <div id="framing-warning" class="warnbox hidden"></div>
     <div class="previewgrid" id="preview-grid"></div>
 
-    <div class="capture-actions" style="margin-top:20px;">
-      <button type="button" class="btn btn-capture" id="proceed-btn">ดำเนินการต่อ</button>
-      <button type="button" class="btn btn-secondary btn-retake" id="cancel-btn">ยกเลิก</button>
-      <span class="statustext" id="review-status"></span>
+    <div class="capture-actions">
+      <button type="button" class="btn" id="proceed-btn">ดำเนินการต่อ</button>
+      <button type="button" class="btn btn-secondary" id="cancel-btn">ยกเลิก</button>
+      <span class="statustext" id="review-status" role="status"></span>
     </div>
   </div>
+</div>
 
-  <!-- ขั้นที่ 3: ผลลัพธ์ -->
-  <div class="hidden" id="stage-result">
-    <div class="resultlayout">
+<!-- ขั้นที่ 3: ผลลัพธ์ เรียงตามลำดับที่ต้องอ่าน: ผล ข้อจำกัดของผล แล้วจึงเป็นภาพ -->
+<div class="sheet resultlayout hidden" id="stage-result">
+  <div class="panel resultlayout-info">
+    <div class="errorbox hidden" id="save-warning" role="alert"></div>
+    <h2 class="panel-title">ผลการคัดกรอง</h2>
+    <p class="result-label" id="result-label"></p>
 
-      <div class="panel resultlayout-image">
-        <h3 class="panel-title">ภาพผลการตรวจ</h3>
-        <figure class="overlay-figure">
-          <img id="result-img" alt="ภาพผลการตรวจจับ">
-          <figcaption id="result-caption"></figcaption>
-        </figure>
-        <div class="capture-actions" style="margin-top:14px;">
-          <button type="button" class="btn btn-secondary" id="toggle-btn">ซ่อนวงจุดที่ตรวจพบ</button>
-        </div>
+    <div class="result-figures">
+      <div class="figure-block">
+        <p class="figure-label">ความมั่นใจ</p>
+        <p class="figure-value" id="result-confidence"></p>
       </div>
-
-      <div class="panel resultlayout-info">
-        <h3 class="panel-title">ผลการคัดกรอง</h3>
-
-        <p class="result-sample" id="result-sample"></p>
-        <div class="result-headline">
-          <p class="result-label" id="result-label"></p>
-        </div>
-
-        <div class="result-figures">
-          <div class="figure-block">
-            <p class="figure-label">ความมั่นใจ</p>
-            <p class="figure-value" id="result-confidence"></p>
-          </div>
-          <div class="figure-block">
-            <p class="figure-label">เวลาประมวลผล</p>
-            <p class="figure-value" id="result-time"></p>
-          </div>
-          <div class="figure-block">
-            <p class="figure-label">จุดเล็กคมชัดที่ตรวจพบ</p>
-            <p class="figure-value" id="result-blobs"></p>
-          </div>
-        </div>
-
-        <!-- คำแนะนำว่าควรทำอะไรต่อ ไม่ใช่คำรับรองความปลอดภัย -->
-        <section class="advice hidden" id="advice-box" aria-live="polite">
-          <h4 class="advice-title" id="advice-headline"></h4>
-          <p class="advice-reason hidden" id="advice-reason"></p>
-          <ol class="advice-steps" id="advice-steps"></ol>
-          <p class="advice-note" id="advice-note"></p>
-        </section>
-
-        <div id="exif-box" class="hidden"></div>
-        <div id="partial-warning" class="warnbox hidden"></div>
-        <div class="notebox" id="result-disclaimer"></div>
+      <div class="figure-block">
+        <p class="figure-label">เวลาประมวลผล</p>
+        <p class="figure-value" id="result-time"></p>
       </div>
-
+      <div class="figure-block">
+        <p class="figure-label">จุดเล็กที่ตรวจพบ</p>
+        <p class="figure-value" id="result-blobs"></p>
+      </div>
     </div>
 
-    <div class="restart-row">
-      <button type="button" class="btn btn-capture" id="restart-btn">เริ่มใหม่</button>
+    <!-- คำแนะนำว่าควรทำอะไรต่อ ไม่ใช่คำรับรองความปลอดภัย -->
+    <section class="advice hidden" id="advice-box" aria-live="polite">
+      <h3 class="advice-title" id="advice-headline"></h3>
+      <p class="advice-reason hidden" id="advice-reason"></p>
+      <ol class="advice-steps" id="advice-steps"></ol>
+      <p class="advice-note" id="advice-note"></p>
+    </section>
+
+    <div class="capture-actions">
+      <button type="button" class="btn btn-small" id="restart-btn">สแกนตัวอย่างถัดไป</button>
+      <a class="btn btn-secondary btn-small" href="/history">ดูประวัติ</a>
     </div>
   </div>
 
-  <div id="error-panel" class="panel hidden">
-    <div class="errorbox" id="error-text"></div>
+  <div class="panel resultlayout-notes">
+    <div id="partial-warning" class="warnbox hidden"></div>
+    <div id="exif-box" class="hidden"></div>
+    <p class="muted" id="result-disclaimer"></p>
   </div>
+
+  <div class="panel resultlayout-image">
+    <h2 class="panel-title">ภาพผลการตรวจ</h2>
+    <figure class="overlay-figure">
+      <div class="imgwrap"><img id="result-img" alt="ภาพผลการตรวจจับ"></div>
+      <figcaption id="result-caption"></figcaption>
+    </figure>
+    <div class="capture-actions">
+      <button type="button" class="btn btn-secondary btn-small" id="toggle-btn">ซ่อนวงจุดที่ตรวจพบ</button>
+    </div>
+  </div>
+</div>
+
+<div id="error-panel" class="hidden" role="alert">
+  <div class="errorbox" id="error-text"></div>
+</div>
 </main>
 
 <footer class="sitefooter">
   <div class="container">
     <p id="footer-disclaimer">หมายเหตุ: เป็นระบบคัดกรองเบื้องต้น ไม่ใช่การยืนยันทางห้องปฏิบัติการ</p>
-    <p class="sitefooter-meta">OnionGuard · หอมแดง: จำแนกด้วยโมเดลที่ฝึกจากผลเพาะเชื้อ CompactDry YM ·
-      กระเทียม: เทียบกับกลีบปกติที่เก็บไว้ (ตรวจความผิดปกติ ไม่ได้ฝึกจากผลแล็บ) ·
-      ทั้งคู่ใช้ภาพถ่ายใต้แสง UV 365 นาโนเมตร คู่กับภาพแสงปกติ (ถ้ามี) ต่อ 1 ตัวอย่าง</p>
+    <p class="sitefooter-meta">หอมแดงจำแนกด้วยโมเดลที่ฝึกจากผลเพาะเชื้อ
+      กระเทียมเทียบกับกลีบปกติ จากภาพใต้แสง UV 365 นาโนเมตร</p>
   </div>
 </footer>
 
@@ -288,14 +287,57 @@
     refreshCropNote();
   }
 
-  function showError(m) { errorText.textContent = m; errorPanel.classList.remove('hidden'); }
+  function showError(m) {
+    errorText.textContent = m;
+    errorPanel.classList.remove('hidden');
+    errorPanel.scrollIntoView({ block: 'nearest' });
+  }
+
+  // A titled list. Text goes in as text: some of it comes from file names and
+  // exception messages.
+  function fillBox(box, title, items) {
+    const head = document.createElement('strong');
+    head.className = 'box-title';
+    head.textContent = title;
+    const list = document.createElement('ul');
+    list.className = 'box-list';
+    items.forEach(function (text) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.appendChild(li);
+    });
+    box.replaceChildren(head, list);
+    box.classList.remove('hidden');
+  }
+
+  function showFigure(id, value, unit) {
+    const u = document.createElement('span');
+    u.className = 'figure-unit';
+    u.textContent = unit;
+    document.getElementById(id).replaceChildren(value, u);
+  }
   function clearError() { errorPanel.classList.add('hidden'); }
+
+  const pageTitle = document.getElementById('page-title');
+  const pageSub = document.getElementById('page-sub');
+  const resultSample = document.getElementById('result-sample');
+  const saveWarning = document.getElementById('save-warning');
+  let stage = 'upload';
 
   function setStage(name) {
     stageUpload.classList.toggle('hidden', name !== 'upload');
     stageReview.classList.toggle('hidden', name !== 'review');
     stageResult.classList.toggle('hidden', name !== 'result');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    pageTitle.textContent = name === 'result' ? 'ผลการสแกน' : 'สแกนตัวอย่าง';
+    pageSub.classList.toggle('hidden', name === 'result');
+    resultSample.classList.toggle('hidden', name !== 'result');
+    if (name === stage) return;
+    stage = name;
+    // The control that was just pressed is hidden now; without this, keyboard
+    // and screen-reader users are dropped back at the top of the document.
+    pageTitle.focus({ preventScroll: true });
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   }
 
   function refreshSkipBtn() {
@@ -312,7 +354,13 @@
     if (el) el.textContent = msg || '';
   }
 
+  const filepick = document.getElementById('filepick');
+  const fileName = document.getElementById('file-name');
+
   function refreshUploadBtn() {
+    const file = input.files && input.files[0];
+    fileName.textContent = file ? file.name : 'ยังไม่ได้เลือกไฟล์';
+    filepick.classList.toggle('has-file', Boolean(file));
     uploadBtn.disabled = busy || !(input.files && input.files.length);
   }
   input.addEventListener('change', refreshUploadBtn);
@@ -321,7 +369,6 @@
     uploadShotsGrid.innerHTML = '';
     acceptedItems.forEach(function (item) {
       const fig = document.createElement('figure');
-      fig.style.margin = '0';
       const img = document.createElement('img');
       img.src = item.preview;
       img.alt = 'ภาพ ' + item.id;
@@ -338,7 +385,6 @@
     previewGrid.innerHTML = '';
     acceptedItems.forEach(function (item) {
       const fig = document.createElement('figure');
-      fig.style.margin = '0';
       const img = document.createElement('img');
       img.src = item.preview;
       img.alt = 'ภาพ ' + item.id;
@@ -351,8 +397,7 @@
 
     const fw = document.getElementById('framing-warning');
     if (issueList.length) {
-      fw.innerHTML = '<strong>ปัญหาการจัดกรอบภาพ:</strong><br>· ' + issueList.join('<br>· ');
-      fw.classList.remove('hidden');
+      fillBox(fw, 'ปัญหาการจัดกรอบภาพ', issueList);
     } else { fw.classList.add('hidden'); }
 
     setStage('review');
@@ -369,12 +414,10 @@
 
     const fd = new FormData();
     files.forEach(function (f) { fd.append('images', f); });
-    if (sessionId) {
-      fd.append('session_id', sessionId);
-    } else if (currentCrop()) {
-      // ส่งเฉพาะภาพแรกของเซสชัน หลังจากนั้นชนิดพืชถูกผูกกับเซสชันไปแล้ว
-      fd.append('crop', currentCrop());
-    }
+    if (sessionId) fd.append('session_id', sessionId);
+    // ต้องส่งทุกภาพ ไม่ใช่เฉพาะภาพแรก: ถ้าไม่ส่ง เซิร์ฟเวอร์ถือว่าเป็นหอมแดง
+    // แล้วปฏิเสธภาพที่สองของกระเทียมว่า "เริ่มจากพืชอีกชนิดหนึ่ง"
+    if (currentCrop()) fd.append('crop', currentCrop());
 
     apiFetch('/public/capture', { method: 'POST', body: fd }, statusText)
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
@@ -499,7 +542,7 @@
       resultImg.src = images.overlay;
       toggleBtn.textContent = 'ซ่อนวงจุดที่ตรวจพบ';
       resultCaption.textContent =
-        'วงสีเหลือง = จุดเล็กขอบคมที่ตรวจพบ · วงสีม่วงแดง = ปื้นขนาดใหญ่ขอบเบลอ';
+        'วงสีเหลือง = จุดเล็กขอบคมที่ตรวจพบ\nวงสีม่วงแดง = ปื้นขนาดใหญ่ขอบเบลอ';
     } else {
       resultImg.src = images.clean || images.overlay;
       toggleBtn.textContent = 'แสดงวงจุดที่ตรวจพบ';
@@ -522,29 +565,25 @@
     applyImage();
     toggleBtn.disabled = !d.clean_image;
 
-    const sEl = document.getElementById('result-sample');
     // Server-generated code — shown so a result can be found again in the
     // history page, not typed in by the user.
     let stxt = d.sample_code ? ('รหัสอ้างอิง ' + d.sample_code) : '';
-    if (d.crop_label) stxt += (stxt ? ' · ' : '') + d.crop_label;
-    if (d.saved_to_db && !d.saved_to_db.ok) {
-      stxt += ' — ⚠ บันทึกลงฐานข้อมูลไม่สำเร็จ: ' + (d.saved_to_db.reason || '');
-    } else if (d.saved_to_db && d.saved_to_db.ok) {
-      stxt += ' · บันทึกลงฐานข้อมูลแล้ว';
-    }
-    sEl.textContent = stxt;
+    if (d.crop_label) stxt += (stxt ? ' ชนิดพืช ' : '') + d.crop_label;
+    if (d.saved_to_db && d.saved_to_db.ok) stxt += ' บันทึกแล้ว';
+    resultSample.textContent = stxt;
+    const notSaved = Boolean(d.saved_to_db && !d.saved_to_db.ok);
+    saveWarning.classList.toggle('hidden', !notSaved);
+    saveWarning.textContent = notSaved
+      ? 'บันทึกลงฐานข้อมูลไม่สำเร็จ: ' + (d.saved_to_db.reason || 'ไม่ทราบสาเหตุ') : '';
 
     const labelEl = document.getElementById('result-label');
     labelEl.textContent = d.label_text;
     labelEl.className = 'result-label ' + (isFound ? 'is-found' : 'is-clear');
 
-    const confEl = document.getElementById('result-confidence');
-    confEl.innerHTML = d.confidence_pct.toFixed(1) + '<span class="figure-unit">%</span>';
-    confEl.className = 'figure-value ' + (isFound ? 'is-found' : 'is-clear');
+    showFigure('result-confidence', d.confidence_pct.toFixed(1), '%');
 
-    document.getElementById('result-time').innerHTML =
-      d.processing_time.toFixed(2) + '<span class="figure-unit"> วินาที</span>';
-    document.getElementById('result-blobs').textContent = d.n_small_blobs;
+    showFigure('result-time', d.processing_time.toFixed(2), 'วินาที');
+    showFigure('result-blobs', String(d.n_small_blobs), 'จุด');
 
     renderAdvice(d.advice);
 
@@ -573,8 +612,7 @@
     }
     if (parts.length) {
       ex.className = (worst === 'consistent') ? 'okbox' : 'warnbox';
-      ex.innerHTML = '<strong>ความคงที่ของค่ากล้อง:</strong><br>· ' + parts.join('<br>· ');
-      ex.classList.remove('hidden');
+      fillBox(ex, 'ความคงที่ของค่ากล้อง', parts);
     } else { ex.classList.add('hidden'); }
 
     // ข้อจำกัดของผล
@@ -608,8 +646,7 @@
     }
     if (d.is_mock_data) notes.push('โมเดลปัจจุบันฝึกจากข้อมูลจำลอง ยังไม่ได้ฝึกด้วยภาพจริง');
     if (notes.length) {
-      warn.innerHTML = '<strong>ข้อจำกัดของผลนี้:</strong><br>· ' + notes.join('<br>· ');
-      warn.classList.remove('hidden');
+      fillBox(warn, 'ข้อจำกัดของผลนี้', notes);
     } else { warn.classList.add('hidden'); }
 
     document.getElementById('result-disclaimer').textContent = d.disclaimer;
@@ -629,7 +666,7 @@
     input.value = '';
     lockCrop(false);
     refreshCropNote();
-    uploadBtn.disabled = true;
+    refreshUploadBtn();
     uploadBtn.textContent = FIRST_STEP.button;
     stepCount.textContent = 'ขั้นตอนที่ ' + FIRST_STEP.step_number + ' จาก ' + FIRST_STEP.total_steps;
     stepPrompt.textContent = promptFor(FIRST_STEP);
@@ -655,7 +692,8 @@
         setBusy(false, statusText, '');
       })
       .catch(function (e) {
-        showError('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: ' + e.message + ' —ลองโหลดหน้านี้ใหม่');
+        uploadHeading.textContent = 'โหลดขั้นตอนการถ่ายไม่สำเร็จ';
+        showError('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: ' + e.message + ' ลองโหลดหน้านี้ใหม่');
         statusText.textContent = '';
       });
   }

@@ -3,92 +3,102 @@
 
 {% block content %}
 <div class="pagehead">
-  <h2>กรอกผล CompactDry</h2>
-  <p>บันทึกผลเพาะเชื้อ CompactDry YM ของแต่ละตัวอย่าง — ผลนี้คือ ground truth ที่ใช้ฝึกโมเดล</p>
+  <h1>กรอกผล CompactDry</h1>
+  <p>บันทึกผลเพาะเชื้อ CompactDry YM ของแต่ละตัวอย่าง ผลนี้คือ ground truth ที่ใช้ฝึกโมเดล</p>
 </div>
 
-<div class="camerabar camerabar-info">
-  <span class="camerabar-tag">สำคัญ</span>
-  <span>
-    กรอกตาม<strong>ผลจานเพาะเชื้อจริงเท่านั้น</strong> ไม่ใช่ตามที่ระบบทำนายหรือที่ตาเห็นว่าเรืองแสง
-    — จะมีตัวอย่างที่ผลแล็บบวกแต่ไม่เรืองแสง และที่เรืองแสงแต่ผลแล็บลบ
-    <strong>ความต่างตรงนี้แหละคือสิ่งที่โมเดลต้องเรียนรู้</strong>
-    ถ้ากรอกตามที่ระบบทำนาย เท่ากับสอนให้มันเลียนแบบตัวเอง
-  </span>
-</div>
+<div class="sheet">
+  <div class="tip">
+    <strong class="tip-tag">กรอกตามผลจานเพาะเชื้อจริงเท่านั้น</strong>
+    ไม่ใช่ตามที่ตาเห็นว่าเรืองแสง บางตัวอย่างผลแล็บบวกแต่ไม่เรืองแสง บางตัวอย่างเรืองแสงแต่ผลแล็บลบ
+    <strong>ความต่างตรงนี้คือสิ่งที่โมเดลต้องเรียนรู้</strong>
+    หน้านี้จึงไม่แสดงผลที่ระบบทำนาย เพื่อไม่ให้ชี้นำคนกรอก
+  </div>
 
-<div class="grid-3" style="margin-bottom:22px;">
-  <div class="stat">
-    <p class="stat-label">รอผลแล็บ</p>
-    <p class="stat-value" id="stat-pending">—</p>
-    <p class="stat-sub">ยังใช้ฝึกโมเดลไม่ได้</p>
-  </div>
-  <div class="stat">
-    <p class="stat-label">พบความผิดปกติที่สัมพันธ์กับเชื้อรา</p>
-    <p class="stat-value is-found" id="stat-pos">—</p>
-  </div>
-  <div class="stat">
-    <p class="stat-label">ไม่พบความผิดปกติ</p>
-    <p class="stat-value is-clear" id="stat-neg">—</p>
-  </div>
-</div>
-
-<div class="panel">
-  <div class="filterbar">
-    <div class="field field-search">
-      <label class="field-label" for="search">ค้นหารหัสตัวอย่าง</label>
-      <input type="search" id="search" placeholder="เช่น S001">
+  <div class="stats stats-3">
+    <div class="stat">
+      <p class="stat-label">รอผลแล็บ</p>
+      <p class="stat-value" id="stat-pending">—</p>
+      <p class="stat-sub">ยังใช้ฝึกโมเดลไม่ได้</p>
     </div>
-    <div class="field field-select">
-      <label class="field-label" for="crop-filter">ชนิดพืช</label>
-      <select id="crop-filter">
-        <option value="">ทุกชนิด</option>
-      </select>
+    <div class="stat">
+      <p class="stat-label">พบความผิดปกติที่<span class="nw">สัมพันธ์กับเชื้อรา</span></p>
+      <p class="stat-value is-found" id="stat-pos">—</p>
+      <p class="stat-sub">ทุกชนิดพืช</p>
     </div>
-    <div class="field field-select">
-      <label class="field-label" for="filter">แสดง</label>
-      <select id="filter">
-        <option value="pending">รอผลแล็บ</option>
-        <option value="all">ทั้งหมด</option>
-        <option value="done">กรอกแล้ว</option>
-      </select>
+    <div class="stat">
+      <p class="stat-label">ไม่พบความผิดปกติ</p>
+      <p class="stat-value is-clear" id="stat-neg">—</p>
+      <p class="stat-sub">ทุกชนิดพืช</p>
     </div>
   </div>
 
-  <p class="muted" id="count-text" style="font-size:0.88rem;"></p>
-  <div id="load-error" class="errorbox hidden"></div>
+  <div class="panel">
+    <div class="filterbar">
+      <div class="field field-search">
+        <label class="field-label" for="search">ค้นหารหัสตัวอย่าง</label>
+        <input type="search" id="search" placeholder="เช่น S001" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label" for="crop-filter">ชนิดพืช</label>
+        <select id="crop-filter" autocomplete="off">
+          <option value="">ทุกชนิด</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="filter">แสดง</label>
+        <select id="filter" autocomplete="off">
+          <option value="pending">รอผลแล็บ</option>
+          <option value="all">ทั้งหมด</option>
+          <option value="done">กรอกแล้ว</option>
+        </select>
+      </div>
+    </div>
 
-  <div class="table-scroll">
-    <table class="data" id="label-table">
-      <thead>
-        <tr>
-          <th>รหัสตัวอย่าง</th>
-          <th>ชนิดพืช</th>
-          <th>วันเวลาที่สแกน</th>
-          <th>ระบบทำนาย</th>
-          <th>รูปภาพ</th>
-          <th>ผล CompactDry (ground truth)</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+    <div class="tablebar"><p id="count-text" role="status">กำลังโหลด...</p></div>
+    <div id="load-error" class="errorbox hidden" role="alert"></div>
+
+    <div class="table-scroll hidden" id="table-wrap" tabindex="0" role="region" aria-label="ตารางกรอกผลแล็บ">
+      <table class="data is-list" id="label-table">
+        <thead>
+          <tr>
+            <th>รหัสตัวอย่าง</th>
+            <th>ชนิดพืช</th>
+            <th>วันเวลาที่สแกน</th>
+            <th>รูปภาพ</th>
+            <th>ผล CompactDry (ground truth)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty hidden" id="empty">
+      <span id="empty-text"></span>
+      <button type="button" class="btn btn-secondary btn-small" id="show-all">แสดงทั้งหมด</button>
+    </div>
   </div>
 </div>
 
-<div class="modal hidden" id="image-modal">
-  <div class="modal-backdrop" id="image-modal-backdrop"></div>
-  <div class="modal-body">
-    <button type="button" class="modal-close" id="image-modal-close" aria-label="ปิด">×</button>
-    <img id="image-modal-img" alt="ภาพตัวอย่างที่บันทึกไว้">
-    <p class="modal-caption" id="image-modal-caption"></p>
-  </div>
+<div class="undobar hidden" id="undobar">
+  <span id="undo-text" role="status"></span>
+  <button type="button" class="btn btn-secondary btn-small" id="undo-btn">เลิกทำ</button>
 </div>
+
+<dialog class="modal" id="image-modal" aria-labelledby="image-modal-caption">
+  <div class="modal-head">
+    <h2 class="code" id="image-modal-caption"></h2>
+    <button type="button" class="btn btn-secondary btn-small" id="image-modal-close">ปิด</button>
+  </div>
+  <img id="image-modal-img" alt="ภาพตัวอย่างที่บันทึกไว้">
+  <p class="errorbox hidden" id="image-modal-error">โหลดรูปไม่สำเร็จ</p>
+</dialog>
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function () {
   const tbody = document.querySelector('#label-table tbody');
+  const tableWrap = document.getElementById('table-wrap');
   const search = document.getElementById('search');
   const filter = document.getElementById('filter');
   const cropFilter = document.getElementById('crop-filter');
@@ -97,13 +107,29 @@
   let CROPS = {};
   const countText = document.getElementById('count-text');
   const loadError = document.getElementById('load-error');
+  const empty = document.getElementById('empty');
+  const emptyText = document.getElementById('empty-text');
+  const undobar = document.getElementById('undobar');
+  const undoText = document.getElementById('undo-text');
+  const undoBtn = document.getElementById('undo-btn');
   let rows = [];
+  let lastChange = null;
+  let hideUndobar = null;
 
-  const LABEL = { 1: 'พบความผิดปกติที่สัมพันธ์กับเชื้อรา', 0: 'ไม่พบความผิดปกติ' };
+  const SHORT = { 1: 'พบ', 0: 'ไม่พบ' };
+
+  function hasTruth(r) { return r.compactdry_truth === 0 || r.compactdry_truth === 1; }
 
   function fmtDate(s) {
     if (!s) return '—';
     return String(s).replace('T', ' ').slice(0, 16);
+  }
+
+  function cell(text, className) {
+    const td = document.createElement('td');
+    if (className) td.className = className;
+    td.textContent = text;
+    return td;
   }
 
   function render() {
@@ -113,55 +139,31 @@
     let shown = 0;
 
     rows.forEach(function (r) {
-      const hasTruth = r.compactdry_truth === 0 || r.compactdry_truth === 1;
       if (cropFilter.value && (r.crop || 'onion') !== cropFilter.value) return;
-      if (mode === 'pending' && hasTruth) return;
-      if (mode === 'done' && !hasTruth) return;
+      if (mode === 'pending' && hasTruth(r)) return;
+      if (mode === 'done' && !hasTruth(r)) return;
       if (q && !String(r.sample_code).toLowerCase().includes(q)) return;
       shown++;
 
       const tr = document.createElement('tr');
-
-      const code = document.createElement('td');
-      code.className = 'code'; code.textContent = r.sample_code;
-      tr.appendChild(code);
-
-      const cropCell = document.createElement('td');
-      cropCell.textContent = CROPS[r.crop] || r.crop || '—';
-      tr.appendChild(cropCell);
-
-      const when = document.createElement('td');
-      when.textContent = fmtDate(r.captured_at);
-      tr.appendChild(when);
-
-      const pred = document.createElement('td');
-      if (r.pred_label === 1 || r.pred_label === 0) {
-        const pill = document.createElement('span');
-        pill.className = 'pill ' + (r.pred_label === 1 ? 'pill-found' : 'pill-clear');
-        pill.textContent = LABEL[r.pred_label];
-        pred.appendChild(pill);
-        if (r.ood_status === 'out_of_range' || r.borderline) {
-          const note = document.createElement('span');
-          note.className = 'muted';
-          note.style.cssText = 'display:block;font-size:0.78rem;margin-top:3px;';
-          note.textContent = r.borderline ? 'ผลก้ำกึ่ง' : 'นอกช่วงข้อมูลฝึก';
-          pred.appendChild(note);
-        }
-      } else { pred.innerHTML = '<span class="muted">—</span>'; }
-      tr.appendChild(pred);
+      tr.appendChild(cell(r.sample_code, 'code'));
+      tr.appendChild(cell(CROPS[r.crop || 'onion'] || r.crop || '—'));
+      tr.appendChild(cell(fmtDate(r.captured_at), 'num'));
+      tr.lastChild.style.textAlign = 'left';
 
       const img = document.createElement('td');
       if (r.image_path) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-secondary';
+        btn.className = 'btn btn-secondary btn-small';
         btn.textContent = 'ดูรูป';
+        btn.setAttribute('aria-label', 'ดูรูป ' + r.sample_code);
         btn.addEventListener('click', function () {
           openImageModal(r.image_path, r.sample_code);
         });
         img.appendChild(btn);
       } else {
-        img.innerHTML = '<span class="muted">—</span>';
+        img.textContent = '—';
       }
       tr.appendChild(img);
 
@@ -173,43 +175,92 @@
     });
 
     countText.textContent = 'แสดง ' + shown + ' จาก ' + rows.length + ' รายการ';
+    tableWrap.classList.toggle('hidden', shown === 0);
+    empty.classList.toggle('hidden', shown > 0);
+    emptyText.textContent = (mode === 'pending' && !q && !cropFilter.value)
+      ? 'กรอกผลแล็บครบทุกตัวอย่างแล้ว' : 'ไม่มีรายการที่ตรงกับตัวกรอง';
     updateStats();
   }
 
   function makeControls(r) {
     const wrap = document.createElement('div');
     wrap.className = 'labelbtns';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'ผล CompactDry ของ ' + r.sample_code);
 
-    [[1, 'พบ'], [0, 'ไม่พบ']].forEach(function (opt) {
+    [1, 0].forEach(function (value) {
+      const on = r.compactdry_truth === value;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'btn btn-label' + (r.compactdry_truth === opt[0] ? ' is-on-' + opt[0] : '');
-      b.textContent = opt[1];
-      b.addEventListener('click', function () { save(r, opt[0], wrap); });
+      b.className = 'btn btn-label' + (on ? ' is-on-' + value : '');
+      b.textContent = SHORT[value];
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', function () { if (!on) change(r, value, wrap); });
       wrap.appendChild(b);
     });
 
-    if (r.compactdry_truth === 0 || r.compactdry_truth === 1) {
+    if (hasTruth(r)) {
       const clr = document.createElement('button');
       clr.type = 'button';
-      clr.className = 'btn btn-secondary btn-label';
+      clr.className = 'btn btn-label';
       clr.textContent = 'ล้าง';
       clr.title = 'กลับไปเป็น "ยังไม่ได้ตรวจ"';
-      clr.addEventListener('click', function () { save(r, null, wrap); });
+      clr.addEventListener('click', function () { change(r, null, wrap); });
       wrap.appendChild(clr);
     }
 
     const st = document.createElement('span');
     st.className = 'labelstatus';
-    st.textContent = (r.compactdry_truth === 0 || r.compactdry_truth === 1)
-      ? ('บันทึก ' + fmtDate(r.truth_recorded_at)) : 'ยังไม่ได้ตรวจ';
+    st.textContent = hasTruth(r) ? ('บันทึก ' + fmtDate(r.truth_recorded_at)) : 'ยังไม่ได้ตรวจ';
     wrap.appendChild(st);
     return wrap;
   }
 
-  function save(r, value, wrap) {
-    const st = wrap.querySelector('.labelstatus');
-    st.textContent = 'กำลังบันทึก...';
+  // Undo restores the answer but not the original recording time, which the
+  // server stamps itself. So replacing an answer that already exists asks first;
+  // a first answer does not, because undo takes that one back completely.
+  function change(r, value, wrap) {
+    if (hasTruth(r)) {
+      const next = value === null ? 'ล้างผลนี้' : 'เปลี่ยนเป็น "' + SHORT[value] + '"';
+      if (!confirm(r.sample_code + ' บันทึกไว้แล้วว่า "' + SHORT[r.compactdry_truth] + '"\n' +
+                   next + 'หรือไม่ วันที่บันทึกเดิมจะหายไป')) return;
+    }
+    const before = r.compactdry_truth;
+    save(r, value, wrap.querySelector('.labelstatus'), wrap.querySelectorAll('button'), function () {
+      lastChange = { row: r, before: hasTruth({ compactdry_truth: before }) ? before : null };
+      undoText.textContent = value === null
+        ? 'ล้างผลของ ' + r.sample_code + ' แล้ว'
+        : 'บันทึก ' + r.sample_code + ' = ' + SHORT[value] + ' แล้ว';
+      clearTimeout(hideUndobar);
+      undoBtn.classList.remove('hidden');
+      undobar.classList.remove('hidden');
+      // The saved row usually leaves the "pending" list and takes focus with it.
+      undoBtn.focus();
+    });
+  }
+
+  undoBtn.addEventListener('click', function () {
+    if (!lastChange) return;
+    const c = lastChange;
+    save(c.row, c.before, undoText, [undoBtn], function () {
+      lastChange = null;
+      undoText.textContent = 'เลิกทำ ' + c.row.sample_code + ' แล้ว';
+      undoBtn.classList.add('hidden');
+      hideUndobar = setTimeout(function () { undobar.classList.add('hidden'); }, 5000);
+      search.focus({ preventScroll: true });
+    });
+  });
+
+  function save(r, value, statusEl, buttons, done) {
+    const setDisabled = function (on) { buttons.forEach(function (b) { b.disabled = on; }); };
+    const fail = function (msg) {
+      statusEl.textContent = msg;
+      statusEl.classList.add('is-error');
+      setDisabled(false);
+    };
+    statusEl.classList.remove('is-error');
+    statusEl.textContent = 'กำลังบันทึก...';
+    setDisabled(true);
     fetch('/api/label', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -217,34 +268,44 @@
     })
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
       .then(function (res) {
-        if (!res.ok) { st.textContent = 'บันทึกไม่สำเร็จ: ' + (res.d.error || ''); return; }
+        if (!res.ok) { fail('บันทึกไม่สำเร็จ: ' + (res.d.error || '')); return; }
         r.compactdry_truth = value;
         r.truth_recorded_at = value === null ? null : new Date().toISOString();
+        setDisabled(false);
         render();
+        done();
       })
-      .catch(function (e) { st.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message; });
+      .catch(function (e) { fail('เชื่อมต่อไม่สำเร็จ: ' + e.message); });
   }
 
   const imageModal = document.getElementById('image-modal');
   const imageModalImg = document.getElementById('image-modal-img');
-  const imageModalCaption = document.getElementById('image-modal-caption');
+  const imageModalError = document.getElementById('image-modal-error');
 
   function openImageModal(imagePath, sampleCode) {
-    imageModalCaption.textContent = sampleCode || '';
+    document.getElementById('image-modal-caption').textContent = sampleCode || '';
+    imageModalError.classList.add('hidden');
+    imageModalImg.classList.remove('hidden');
     // The <img> tag follows /api/scan-image's redirect to the signed Storage
-    // URL itself, same as opening it directly did — just shown inline now
-    // instead of in a new tab.
+    // URL itself.
     imageModalImg.src = '/api/scan-image?path=' + encodeURIComponent(imagePath);
-    imageModal.classList.remove('hidden');
+    imageModal.showModal();
   }
-  function closeImageModal() {
-    imageModal.classList.add('hidden');
-    imageModalImg.src = '';
-  }
-  document.getElementById('image-modal-backdrop').addEventListener('click', closeImageModal);
-  document.getElementById('image-modal-close').addEventListener('click', closeImageModal);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !imageModal.classList.contains('hidden')) closeImageModal();
+  imageModalImg.addEventListener('error', function () {
+    if (!imageModalImg.getAttribute('src')) return;
+    imageModalImg.classList.add('hidden');
+    imageModalError.classList.remove('hidden');
+  });
+  imageModal.addEventListener('close', function () { imageModalImg.removeAttribute('src'); });
+  // A click that lands on the dialog itself, not its content, is the backdrop.
+  imageModal.addEventListener('click', function (e) {
+    const box = imageModal.getBoundingClientRect();
+    const inside = e.clientX >= box.left && e.clientX <= box.right &&
+                   e.clientY >= box.top && e.clientY <= box.bottom;
+    if (e.target === imageModal && !inside) imageModal.close();
+  });
+  document.getElementById('image-modal-close').addEventListener('click', function () {
+    imageModal.close();
   });
 
   function updateStats() {
@@ -259,14 +320,16 @@
     document.getElementById('stat-neg').textContent = neg;
   }
 
+  function showLoadError(msg) {
+    countText.textContent = '';
+    loadError.textContent = msg;
+    loadError.classList.remove('hidden');
+  }
+
   fetch('/api/scans')
     .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
     .then(function (res) {
-      if (!res.ok) {
-        loadError.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + (res.d.error || '');
-        loadError.classList.remove('hidden');
-        return;
-      }
+      if (!res.ok) { showLoadError('โหลดข้อมูลไม่สำเร็จ: ' + (res.d.error || '')); return; }
       rows = res.d.rows || [];
       CROPS = res.d.crops || {};
       Object.keys(CROPS).forEach(function (id) {
@@ -275,16 +338,18 @@
         opt.textContent = CROPS[id];
         cropFilter.appendChild(opt);
       });
-      render();
+      // Bound only now: the crop options have to exist before the address bar
+      // can select one.
+      bindFilters({ q: search, crop: cropFilter, show: filter }, render);
+      document.getElementById('show-all').addEventListener('click', function () {
+        search.value = '';
+        cropFilter.value = '';
+        filter.value = 'all';
+        filter.dispatchEvent(new Event('input'));
+        filter.focus();
+      });
     })
-    .catch(function (e) {
-      loadError.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message;
-      loadError.classList.remove('hidden');
-    });
-
-  search.addEventListener('input', render);
-  filter.addEventListener('change', render);
-  cropFilter.addEventListener('change', render);
+    .catch(function (e) { showLoadError('เชื่อมต่อไม่สำเร็จ: ' + e.message); });
 })();
 </script>
 {% endblock %}

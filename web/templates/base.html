@@ -6,31 +6,29 @@
 <title>{% block title %}OnionGuard{% endblock %} — OnionGuard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+<a class="skiplink" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
 <header class="masthead">
   <div class="container masthead-inner">
-    <div class="masthead-titles">
-      <p class="masthead-eyebrow">OnionGuard</p>
-      <h1 class="masthead-title">{{ project_title }}</h1>
-    </div>
+    <p class="wordmark">OnionGuard</p>
+    <p class="masthead-title">{{ project_title }}</p>
   </div>
 </header>
 
-<nav class="mainnav">
-  <div class="container mainnav-inner">
-    <a href="{{ url_for('scan') }}" class="navlink {% if active == 'scan' %}is-active{% endif %}">สแกนตัวอย่าง</a>
-    <a href="{{ url_for('samples') }}" class="navlink {% if active == 'samples' %}is-active{% endif %}">รายการตัวอย่าง</a>
-    <a href="{{ url_for('label') }}" class="navlink {% if active == 'label' %}is-active{% endif %}">กรอกผลแล็บ</a>
-    <a href="{{ url_for('dataset') }}" class="navlink {% if active == 'dataset' %}is-active{% endif %}">ชุดข้อมูล</a>
-    <a href="{{ url_for('model') }}" class="navlink {% if active == 'model' %}is-active{% endif %}">ประสิทธิภาพโมเดล</a>
+<nav class="mainnav" aria-label="เมนูหลัก">
+  <div class="mainnav-inner">
+    {% for page, text in [('scan', 'สแกนตัวอย่าง'), ('samples', 'รายการตัวอย่าง'), ('label', 'กรอกผลแล็บ'),
+                          ('dataset', 'ชุดข้อมูล'), ('model', 'ประสิทธิภาพโมเดล')] %}
+    <a href="{{ url_for(page) }}" class="navlink{% if active == page %} is-active{% endif %}"{% if active == page %} aria-current="page"{% endif %}>{{ text }}</a>
+    {% endfor %}
   </div>
 </nav>
 
-<main class="container main">
+<main class="container main" id="main">
   {% if is_mock %}
   <div class="mockbanner" role="status">
     <span class="mockbanner-tag">ข้อมูลจำลอง</span>
@@ -45,10 +43,12 @@
 <footer class="sitefooter">
   <div class="container">
     <p>{{ disclaimer }}</p>
-    <p class="sitefooter-meta">OnionGuard · จำแนกด้วย Random Forest จากภาพถ่ายใต้แสง UV 365 นาโนเมตร คู่กับภาพแสงปกติ ต่อหอมแดง 1 หัว</p>
+    <p class="sitefooter-meta">หอมแดงจำแนกด้วย {{ model_name }} ที่ฝึกจากผลเพาะเชื้อ
+      กระเทียมเทียบกับกลีบปกติ จากภาพใต้แสง UV 365 นาโนเมตร</p>
   </div>
 </footer>
 
+<script src="{{ url_for('static', filename='ui.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

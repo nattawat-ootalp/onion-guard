@@ -3,36 +3,40 @@
 
 {% block content %}
 <div class="pagehead">
-  <h2>ประสิทธิภาพโมเดล</h2>
-  <p>Random Forest ประเมินด้วย StratifiedGroupKFold {{ metrics.n_folds }} fold (group = รหัสตัวอย่าง)</p>
+  <h1>ประสิทธิภาพโมเดล</h1>
+  <p>{{ model_name }} สำหรับหอมแดง ประเมินด้วย StratifiedGroupKFold {{ metrics.n_folds }} fold (group = รหัสตัวอย่าง)</p>
 </div>
 
+<div class="sheet">
+
 {% set s = metrics.summary %}
-<div class="grid-3" style="margin-bottom:22px;">
+{# Only bagged models (random_forest) have an OOB estimate. #}
+{% set has_oob = metrics.folds | selectattr("oob_score") | list | length > 0 %}
+<div class="stats stats-3">
   <div class="stat">
     <p class="stat-label">Accuracy</p>
     <p class="stat-value">{{ "%.3f"|format(s.accuracy.mean) }}</p>
-    <p class="stat-sub">± {{ "%.3f"|format(s.accuracy.sd) }} (SD ระหว่าง fold)</p>
+    <p class="stat-sub">± {{ "%.3f"|format(s.accuracy.sd) }} SD ระหว่าง fold</p>
   </div>
   <div class="stat">
     <p class="stat-label">Recall (ความไว)</p>
     <p class="stat-value">{{ "%.3f"|format(s.recall.mean) }}</p>
-    <p class="stat-sub">± {{ "%.3f"|format(s.recall.sd) }}</p>
+    <p class="stat-sub">± {{ "%.3f"|format(s.recall.sd) }} SD ระหว่าง fold</p>
   </div>
   <div class="stat">
     <p class="stat-label">Cohen’s Kappa</p>
     <p class="stat-value">{{ "%.3f"|format(s.kappa.mean) }}</p>
-    <p class="stat-sub">± {{ "%.3f"|format(s.kappa.sd) }}</p>
+    <p class="stat-sub">± {{ "%.3f"|format(s.kappa.sd) }} SD ระหว่าง fold</p>
   </div>
 </div>
 
 <div class="panel">
-  <h3 class="panel-title">Confusion Matrix (รวมทุก fold)</h3>
+  <h2 class="panel-title">Confusion Matrix (รวมทุก fold)</h2>
   {% set c = metrics.confusion %}
   <table class="confusion">
     <thead>
       <tr>
-        <th style="background:transparent;"></th>
+        <td class="cell-blank"></td>
         <th>ทำนาย: ไม่พบความผิดปกติ</th>
         <th>ทำนาย: พบความผิดปกติที่สัมพันธ์กับเชื้อรา</th>
       </tr>
@@ -50,31 +54,31 @@
       </tr>
     </tbody>
   </table>
-  <p class="muted" style="margin-top:12px; font-size:0.85rem;">
+  <p class="field-hint">
     False Negative คือกรณีที่ควรระวังที่สุด — ตัวอย่างที่พบเชื้อจริงแต่ระบบรายงานว่าไม่พบความผิดปกติ
   </p>
 </div>
 
-<div class="grid-2">
+<div class="panel-split">
   <div class="panel">
-    <h3 class="panel-title">ROC Curve (out-of-fold)</h3>
+    <h2 class="panel-title">ROC Curve (out-of-fold)</h2>
     <figure class="report-figure">
-      <img src="{{ url_for('reports', filename='phase3_model_roc.png') }}" alt="ROC curve ของโมเดล">
+      <a href="{{ url_for('reports', filename='phase3_model_roc.png') }}"><img src="{{ url_for('reports', filename='phase3_model_roc.png') }}" loading="lazy" alt="ROC curve ของโมเดล"></a>
       <figcaption>สร้างจากค่าความน่าจะเป็นแบบ out-of-fold ทุกหัวถูกให้คะแนนโดยโมเดลที่ไม่เคยเห็นหัวนั้นในการฝึก</figcaption>
     </figure>
   </div>
   <div class="panel">
-    <h3 class="panel-title">ความสำคัญของฟีเจอร์</h3>
+    <h2 class="panel-title">ความสำคัญของฟีเจอร์</h2>
     <figure class="report-figure">
-      <img src="{{ url_for('reports', filename='phase3_feature_importance.png') }}" alt="กราฟความสำคัญของฟีเจอร์">
+      <a href="{{ url_for('reports', filename='phase3_feature_importance.png') }}"><img src="{{ url_for('reports', filename='phase3_feature_importance.png') }}" loading="lazy" alt="กราฟความสำคัญของฟีเจอร์"></a>
       <figcaption>ค่าเฉลี่ยจากโมเดลทั้ง {{ metrics.n_folds }} fold</figcaption>
     </figure>
   </div>
 </div>
 
 <div class="panel">
-  <h3 class="panel-title">เมตริกรายละเอียด (เฉลี่ย ± SD)</h3>
-  <div class="table-scroll">
+  <h2 class="panel-title">เมตริกรายละเอียด (เฉลี่ย ± SD)</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="เมตริกรายละเอียด">
     <table class="data">
       <thead>
         <tr><th>เมตริก</th><th class="num">ค่าเฉลี่ย</th><th class="num">SD</th></tr>
@@ -96,14 +100,14 @@
 </div>
 
 <div class="panel">
-  <h3 class="panel-title">ผลรายรอบ (per fold)</h3>
-  <div class="table-scroll">
-    <table class="data">
+  <h2 class="panel-title">ผลรายรอบ (per fold)</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="ผลรายรอบ">
+    <table class="data is-list">
       <thead>
         <tr>
           <th>Fold</th><th class="num">ฝึก</th><th class="num">ทดสอบ</th>
           <th class="num">Accuracy</th><th class="num">Recall</th><th class="num">Specificity</th>
-          <th class="num">F1</th><th class="num">Kappa</th><th class="num">OOB</th>
+          <th class="num">F1</th><th class="num">Kappa</th>{% if has_oob %}<th class="num">OOB</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -117,8 +121,7 @@
           <td class="num">{{ "%.3f"|format(f.specificity) }}</td>
           <td class="num">{{ "%.3f"|format(f.f1) }}</td>
           <td class="num">{{ "%.3f"|format(f.kappa) }}</td>
-          {# Only bagged models (random_forest) have an OOB estimate. #}
-          <td class="num">{{ "%.3f"|format(f.oob_score) if f.oob_score else "—" }}</td>
+          {% if has_oob %}<td class="num">{{ "%.3f"|format(f.oob_score) }}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -128,14 +131,14 @@
 
 {% if info %}
 <div class="panel">
-  <h3 class="panel-title">รายละเอียดโมเดลที่บันทึกไว้</h3>
-  <div class="table-scroll">
+  <h2 class="panel-title">รายละเอียดโมเดลที่บันทึกไว้</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="รายละเอียดโมเดล">
     <table class="data">
       <tbody>
         <tr><td>จำนวนฟีเจอร์ที่ใช้</td><td class="num">{{ info.n_features }}</td></tr>
         <tr><td>เกณฑ์ตัดสิน (decision threshold)</td><td class="num">{{ "%.3f"|format(info.decision_threshold) }}</td></tr>
         {% if info.model_type %}
-        <tr><td>ชนิดโมเดล</td><td class="num">{{ info.model_type }}</td></tr>
+        <tr><td>ชนิดโมเดล</td><td class="num">{{ model_name }}</td></tr>
         {% endif %}
         <tr><td>จำนวนต้นไม้ (n_estimators)</td><td class="num">{{ info.best_params.n_estimators }}</td></tr>
         <tr><td>ความลึกสูงสุด (max_depth)</td><td class="num">{{ info.best_params.max_depth if info.best_params.max_depth is not none else "ไม่จำกัด" }}</td></tr>
@@ -156,4 +159,5 @@
   </div>
 </div>
 {% endif %}
+</div>
 {% endblock %}

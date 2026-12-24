@@ -85,6 +85,7 @@ LABEL_COL = "compactdry"
 ID_COL = "sample_code"
 
 BLUE_SEQ = LinearSegmentedColormap.from_list("blue_seq", ["#cde2fb", "#0d366b"])
+MODEL_NAMES = {"gradient_boosting": "Gradient Boosting", "random_forest": "Random Forest"}
 BAR_COLOR = "#2a78d6"
 FLAG_COLOR = "#eb6834"
 MUTED = "#898781"
@@ -243,7 +244,7 @@ def plot_confusion_matrix(cm, out_path):
     print(f"Wrote {out_path}")
 
 
-def plot_oof_roc(oof_df, out_path):
+def plot_oof_roc(oof_df, out_path, model_type):
     """ROC of the MODEL itself, built from out-of-fold predicted probabilities
     (each sample scored by a fold model that never trained on it). Distinct
     from Phase 2's baseline ROC, which was a single raw feature."""
@@ -256,7 +257,7 @@ def plot_oof_roc(oof_df, out_path):
 
     fig, ax = plt.subplots(figsize=(5.5, 5.5))
     ax.plot(fpr, tpr, color=BAR_COLOR, linewidth=2, zorder=3,
-            label=f"Random Forest (out-of-fold), AUC = {auc_val:.3f}")
+            label=f"{MODEL_NAMES.get(model_type, model_type)} (out-of-fold), AUC = {auc_val:.3f}")
     ax.plot([0, 1], [0, 1], color=MUTED, linewidth=1.2, linestyle="--", zorder=2)
     ax.set_xlabel("False Positive Rate (1 - specificity)", fontsize=9, color=TEXT_PRIMARY)
     ax.set_ylabel("True Positive Rate (sensitivity)", fontsize=9, color=TEXT_PRIMARY)
@@ -277,7 +278,7 @@ def plot_oof_roc(oof_df, out_path):
     return auc_val
 
 
-def plot_feature_importance(feature_cols, mean_importance, watchlist, out_path, top_n=20):
+def plot_feature_importance(feature_cols, mean_importance, watchlist, out_path, model_type, top_n=20):
     order = np.argsort(mean_importance)[::-1][:top_n]
     names = [feature_cols[i] for i in order]
     vals = mean_importance[order]
@@ -288,7 +289,7 @@ def plot_feature_importance(feature_cols, mean_importance, watchlist, out_path, 
     ax.barh(y_pos, vals, color=colors, zorder=3)
     ax.set_yticks(y_pos); ax.set_yticklabels(names, fontsize=8)
     ax.set_xlabel("Mean feature importance (averaged across 5 fold models)", fontsize=9, color=TEXT_PRIMARY)
-    ax.set_title(f"Top {top_n} feature importances — Random Forest", fontsize=11, color=TEXT_PRIMARY)
+    ax.set_title(f"Top {len(names)} feature importances — {MODEL_NAMES.get(model_type, model_type)}", fontsize=11, color=TEXT_PRIMARY)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", color=GRID_COLOR, linewidth=0.8, zorder=0)
@@ -340,7 +341,7 @@ def main():
     print(f"\nWrote {REPORTS_DIR / 'phase3_cv_fold_metrics.csv'}")
 
     plot_confusion_matrix(total_cm, REPORTS_DIR / "phase3_confusion_matrix.png")
-    plot_oof_roc(oof_df, REPORTS_DIR / "phase3_model_roc.png")
+    plot_oof_roc(oof_df, REPORTS_DIR / "phase3_model_roc.png", model_type)
 
     imp_df = pd.DataFrame({"feature": feature_cols, "mean_importance": mean_importance})
     imp_df = imp_df.sort_values("mean_importance", ascending=False).reset_index(drop=True)
@@ -349,7 +350,7 @@ def main():
 
     watchlist = cfg["train"]["low_importance_watchlist"]
     plot_feature_importance(feature_cols, mean_importance, watchlist,
-                             REPORTS_DIR / "phase3_feature_importance.png")
+                             REPORTS_DIR / "phase3_feature_importance.png", model_type)
 
     print("\n=== Top 15 feature importances ===")
     print(imp_df.head(15).to_string(index=False))

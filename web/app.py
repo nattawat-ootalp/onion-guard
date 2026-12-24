@@ -903,10 +903,17 @@ def no_cache_dynamic(response):
     return response
 
 
+MODEL_NAMES = {"gradient_boosting": "Gradient Boosting", "random_forest": "Random Forest"}
+
+
 @app.context_processor
 def inject_globals():
     """Every template gets these — the mock banner must appear on all pages."""
+    # Read from the saved model, so the pages cannot name a model type that is
+    # no longer the one deployed.
+    model_type = _data_source.get_model_info().get("model_type")
     return {
+        "model_name": MODEL_NAMES.get(model_type, model_type or "โมเดล"),
         "is_mock": _data_source.is_mock_data(),
         "project_title": "ระบบ AI คัดกรองเชื้อราบนหอมแดงด้วยแสง UV 365 นาโนเมตร",
         "disclaimer": RESULT_DISCLAIMER,
@@ -926,9 +933,38 @@ def scan():
 
 @app.route("/samples")
 def samples():
+    """Lab result against the CROSS-VALIDATED prediction for each head.
+
+    The prediction stored with a scan comes from the deployed model, which was
+    trained on these same heads, so comparing it with the lab result would
+    flatter the model. Rows without a cross-validated prediction (garlic, and
+    any head scanned since the last training) still show the stored one, marked
+    as such, and carry no agreement verdict.
+    """
+    rows = _data_source.get_samples()
+    cv = _data_source.get_cv_predictions()
+    for s in rows:
+        held_out = cv.get(s["sample_code"]) if s["crop"] == DEFAULT_CROP else None
+        shown = held_out or s
+        s["from_cv"] = held_out is not None
+        s["shown_label"], s["shown_proba"] = shown["pred_label"], shown["pred_proba"]
+        s["agrees"] = (s["compactdry"] == s["shown_label"]
+                       if held_out and s["compactdry"] is not None else None)
+
+    main_crop = [s for s in rows if s["crop"] == DEFAULT_CROP]
+    judged = [s["agrees"] for s in main_crop if s["agrees"] is not None]
+    summary = {
+        "total": len(main_crop),
+        "n_positive": sum(s["compactdry"] == 1 for s in main_crop),
+        "n_negative": sum(s["compactdry"] == 0 for s in main_crop),
+        "cv_correct": sum(judged),
+        "cv_total": len(judged),
+    }
     return render_template(
         "samples.html", active="samples",
-        samples=_data_source.get_samples(),
+        samples=rows, summary=summary,
+        n_folds=_data_source.get_model_metrics()["n_folds"],
+        default_crop=DEFAULT_CROP,
         feature_columns=TABLE_FEATURE_COLUMNS,
         label_text=LABEL_TEXT,
         crop_labels={cid: c["label"] for cid, c in CROPS.items()},
@@ -938,6 +974,7 @@ def samples():
 @app.route("/dataset")
 def dataset():
     return render_template("dataset.html", active="dataset",
+                            crop_label=CROPS[DEFAULT_CROP]["label"],
                             stats=_data_source.get_dataset_stats())
 
 

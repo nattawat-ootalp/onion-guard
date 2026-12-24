@@ -3,86 +3,130 @@
 
 {% block content %}
 <div class="pagehead">
-  <h2>รายการตัวอย่าง</h2>
-  <p>ตัวอย่างทั้งหมด {{ samples|length }} หัว พร้อมผลตรวจอ้างอิง (CompactDry YM) และผลทำนายของโมเดล</p>
+  <h1>รายการตัวอย่าง</h1>
+  <p>ผลตรวจอ้างอิง (CompactDry YM) เทียบกับผลทำนายจากการตรวจสอบไขว้</p>
 </div>
 
-<div class="panel">
-  <div class="filterbar">
-    <div class="field field-search">
-      <label class="field-label" for="search">ค้นหารหัสตัวอย่าง</label>
-      <input type="search" id="search" placeholder="เช่น S001">
+<div class="sheet">
+  <div class="stats">
+    <div class="stat">
+      <p class="stat-label">หอมแดงทั้งหมด</p>
+      <p class="stat-value">{{ summary.total }}</p>
+      <p class="stat-sub">หัว</p>
     </div>
-    <div class="field field-select">
-      <label class="field-label" for="filter-truth">ผลตรวจอ้างอิง</label>
-      <select id="filter-truth">
-        <option value="all">ทั้งหมด</option>
-        <option value="1">พบความผิดปกติที่สัมพันธ์กับเชื้อรา</option>
-        <option value="0">ไม่พบความผิดปกติ</option>
-      </select>
+    <div class="stat">
+      <p class="stat-label">พบความผิดปกติ</p>
+      <p class="stat-value is-found">{{ summary.n_positive }}</p>
+      <p class="stat-sub">จากผลแล็บ</p>
     </div>
-    <div class="field field-select">
-      <label class="field-label" for="filter-agree">ความสอดคล้อง</label>
-      <select id="filter-agree">
-        <option value="all">ทั้งหมด</option>
-        <option value="yes">ตรงกัน</option>
-        <option value="no">ไม่ตรงกัน</option>
-      </select>
+    <div class="stat">
+      <p class="stat-label">ไม่พบความผิดปกติ</p>
+      <p class="stat-value is-clear">{{ summary.n_negative }}</p>
+      <p class="stat-sub">จากผลแล็บ</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">โมเดลตรงกับผลแล็บ</p>
+      <p class="stat-value">{{ summary.cv_correct }}/{{ summary.cv_total }}</p>
+      <p class="stat-sub">ตรวจสอบไขว้ {{ n_folds }} fold</p>
     </div>
   </div>
 
-  <p class="muted" id="result-count" style="font-size:0.88rem;"></p>
+  <div class="panel">
+    <div class="filterbar">
+      <div class="field field-search">
+        <label class="field-label" for="search">ค้นหารหัสตัวอย่าง</label>
+        <input type="search" id="search" placeholder="เช่น S001" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label" for="filter-crop">ชนิดพืช</label>
+        <select id="filter-crop" autocomplete="off">
+          {% for id, name in crop_labels.items() %}
+          <option value="{{ id }}"{% if id == default_crop %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+          <option value="all">ทั้งหมด</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="filter-truth">ผลตรวจอ้างอิง</label>
+        <select id="filter-truth" autocomplete="off">
+          <option value="all">ทั้งหมด</option>
+          <option value="1">{{ label_text[1] }}</option>
+          <option value="0">{{ label_text[0] }}</option>
+          <option value="na">ยังไม่มีผล</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="filter-agree">ความสอดคล้อง</label>
+        <select id="filter-agree" autocomplete="off">
+          <option value="all">ทั้งหมด</option>
+          <option value="yes">ตรงกัน</option>
+          <option value="no">ไม่ตรงกัน</option>
+        </select>
+      </div>
+    </div>
 
-  <div class="table-scroll">
-    <table class="data" id="samples-table">
-      <thead>
-        <tr>
-          <th>รหัส</th>
-          <th>ชนิดพืช</th>
-          <th>ผลตรวจอ้างอิง</th>
-          <th>ผลทำนาย</th>
-          <th class="num">ความน่าจะเป็น</th>
-          <th>ความสอดคล้อง</th>
-          {% for col, label, places in feature_columns %}
-          <th class="num">{{ label }}</th>
+    <div class="tablebar">
+      <p id="result-count" role="status"></p>
+      <label class="check"><input type="checkbox" id="show-features" autocomplete="off"> แสดงค่าที่วัดได้จากภาพ</label>
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="ตารางตัวอย่าง">
+      <table class="data is-list" id="samples-table">
+        <thead>
+          <tr>
+            <th>รหัส</th>
+            <th>ชนิดพืช</th>
+            <th>ผลตรวจอ้างอิง</th>
+            <th>ผลทำนาย</th>
+            <th class="num">ความน่าจะเป็น</th>
+            <th>ความสอดคล้อง</th>
+            {% for col, label, places in feature_columns %}
+            <th class="num feat">{{ label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in samples %}
+          <tr data-code="{{ s.sample_code }}" data-crop="{{ s.crop }}"
+              data-truth="{{ s.compactdry if s.compactdry is not none else 'na' }}"
+              data-agree="{% if s.agrees is none %}na{% elif s.agrees %}yes{% else %}no{% endif %}">
+            <td class="code">{{ s.sample_code }}</td>
+            <td>{{ crop_labels.get(s.crop, s.crop) }}</td>
+            <td>
+              {% if s.compactdry == 1 %}<span class="pill pill-found">{{ label_text[1] }}</span>
+              {% elif s.compactdry == 0 %}<span class="pill pill-clear">{{ label_text[0] }}</span>
+              {% else %}<span class="pill pill-neutral">ยังไม่มีผล</span>{% endif %}
+            </td>
+            <td>
+              {% if s.shown_label == 1 %}<span class="pill pill-found">{{ label_text[1] }}</span>
+              {% elif s.shown_label == 0 %}<span class="pill pill-clear">{{ label_text[0] }}</span>
+              {% else %}<span class="muted">—</span>{% endif %}
+              {% if not s.from_cv and s.shown_label is not none %}<span class="muted">ตอนสแกน</span>{% endif %}
+            </td>
+            <td class="num">{{ "%.3f"|format(s.shown_proba) if s.shown_proba is not none else "—" }}</td>
+            <td>
+              {% if s.agrees is none %}<span class="muted">—</span>
+              {% elif s.agrees %}<span class="mark-ok">ตรงกัน</span>
+              {% else %}<span class="mark-bad">ไม่ตรงกัน</span>{% endif %}
+            </td>
+            {% for col, label, places in feature_columns %}
+            <td class="num feat">{{ ("%." ~ places ~ "f")|format(s.features[col]) }}</td>
+            {% endfor %}
+          </tr>
           {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for s in samples %}
-        <tr data-code="{{ s.sample_code }}"
-            data-truth="{{ s.compactdry if s.compactdry is not none else 'na' }}"
-            data-agree="{% if s.correct is none %}na{% elif s.correct %}yes{% else %}no{% endif %}">
-          <td class="code">{{ s.sample_code }}</td>
-          <td>{{ crop_labels.get(s.crop, s.crop) }}</td>
-          <td>
-            {% if s.compactdry == 1 %}<span class="pill pill-found">{{ label_text[1] }}</span>
-            {% elif s.compactdry == 0 %}<span class="pill pill-clear">{{ label_text[0] }}</span>
-            {% else %}<span class="pill pill-neutral">ยังไม่มีผล</span>{% endif %}
-          </td>
-          <td>
-            {% if s.pred_label == 1 %}<span class="pill pill-found">{{ label_text[1] }}</span>
-            {% elif s.pred_label == 0 %}<span class="pill pill-clear">{{ label_text[0] }}</span>
-            {% else %}<span class="pill pill-neutral">—</span>{% endif %}
-          </td>
-          <td class="num">{{ "%.3f"|format(s.pred_proba) if s.pred_proba is not none else "—" }}</td>
-          <td>
-            {% if s.correct is none %}<span class="muted">—</span>
-            {% elif s.correct %}<span class="mark-ok">ตรงกัน</span>
-            {% else %}<span class="mark-bad">ไม่ตรงกัน</span>{% endif %}
-          </td>
-          {% for col, label, places in feature_columns %}
-          <td class="num">{{ ("%." ~ places ~ "f")|format(s.features[col]) }}</td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty hidden" id="empty">
+      <span>ไม่มีตัวอย่างที่ตรงกับตัวกรอง</span>
+      <button type="button" class="btn btn-secondary btn-small" id="clear-filters">ล้างตัวกรอง</button>
+    </div>
   </div>
 
-  <p class="muted" style="margin-top:14px; font-size:0.85rem;">
-    “ผลทำนาย” คือผลจากการตรวจสอบไขว้ (cross-validation) ของเฟส 3 ซึ่งแต่ละหัวถูกทำนายโดยโมเดลที่ไม่เคยเห็นหัวนั้นในการฝึก
-  </p>
+  <div class="panel panel-note">
+    <p>ผลทำนายของหอมแดงมาจากการตรวจสอบไขว้ (cross-validation) แต่ละหัวถูกทำนายโดยโมเดลที่ไม่เคยเห็นหัวนั้นในการฝึก
+      แถวที่ระบุ “ตอนสแกน” ไม่มีผลตรวจสอบไขว้ จึงแสดงผลที่ระบบให้ไว้ตอนสแกนและไม่นับความสอดคล้อง</p>
+  </div>
 </div>
 {% endblock %}
 
@@ -90,34 +134,39 @@
 <script>
 (function () {
   const search = document.getElementById('search');
-  const filterTruth = document.getElementById('filter-truth');
-  const filterAgree = document.getElementById('filter-agree');
-  const rows = Array.from(document.querySelectorAll('#samples-table tbody tr'));
+  const crop = document.getElementById('filter-crop');
+  const truth = document.getElementById('filter-truth');
+  const agree = document.getElementById('filter-agree');
+  const table = document.getElementById('samples-table');
+  const rows = Array.from(table.tBodies[0].rows);
   const countEl = document.getElementById('result-count');
+  const empty = document.getElementById('empty');
+  const showFeatures = document.getElementById('show-features');
 
   function apply() {
     const q = search.value.trim().toLowerCase();
-    const truth = filterTruth.value;
-    const agree = filterAgree.value;
     let shown = 0;
-
     rows.forEach(function (row) {
-      const matchQ = !q || row.dataset.code.toLowerCase().includes(q);
-      const matchT = truth === 'all' || row.dataset.truth === truth;
-      const matchA = agree === 'all' || row.dataset.agree === agree;
-      const visible = matchQ && matchT && matchA;
-      row.style.display = visible ? '' : 'none';
+      const d = row.dataset;
+      const visible = (!q || d.code.toLowerCase().includes(q)) &&
+        (crop.value === 'all' || d.crop === crop.value) &&
+        (truth.value === 'all' || d.truth === truth.value) &&
+        (agree.value === 'all' || d.agree === agree.value);
+      row.classList.toggle('hidden', !visible);
       if (visible) shown++;
     });
-
     countEl.textContent = 'แสดง ' + shown + ' จาก ' + rows.length + ' ตัวอย่าง';
+    empty.classList.toggle('hidden', shown > 0);
   }
 
-  [search, filterTruth, filterAgree].forEach(function (el) {
-    el.addEventListener('input', apply);
-    el.addEventListener('change', apply);
+  const reset = bindFilters({ q: search, crop: crop, truth: truth, agree: agree }, apply);
+  document.getElementById('clear-filters').addEventListener('click', function () {
+    reset();
+    search.focus();
   });
-  apply();
+  showFeatures.addEventListener('change', function () {
+    table.classList.toggle('show-features', showFeatures.checked);
+  });
 })();
 </script>
 {% endblock %}
